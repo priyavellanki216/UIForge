@@ -42,18 +42,20 @@ The component map is explicit and typed. The catalog uses stable component names
 
 | Command or check | Result |
 | --- | --- |
-| `yarn install` | Passed and generated `yarn.lock`. |
+| `yarn install --frozen-lockfile` from a fresh clone | Passed using the committed `yarn.lock`. |
 | `yarn typecheck` | Passed. |
 | `yarn lint` | Passed. |
 | `yarn test` | Passed: 1 suite and 3 tests. |
 | `yarn test:e2e` | Passed: 2 projects and 2 tests, Chromium desktop and Pixel 5 mobile emulation. |
-| `yarn build` | Passed. |
+| `yarn build` from a fresh clone | Passed. |
 | Local runtime smoke check | Passed; `/` served with HTTP 200. |
 | Browser console check | Passed; no console errors during the E2E workflow. |
 | Network error check | Passed; no failed requests during the E2E workflow. |
 | Screenshot review | Passed for the captured desktop and mobile layouts. |
 | Git diff whitespace check | Passed. |
 | Secret/generated-file scan | Passed for the committed tree. |
+
+The complete README workflow was rerun from a fresh clone of the final local commit; all install, typecheck, lint, unit-test, production-build, and Playwright gates passed.
 
 ## Remaining limitations
 

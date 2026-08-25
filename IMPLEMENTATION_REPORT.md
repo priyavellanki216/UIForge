@@ -41,12 +41,12 @@ The repository originally contained only a one-line README. The requested applic
 
 | Check | Result |
 | --- | --- |
-| `yarn install` | Passed; generated the committed Yarn lockfile. |
+| `yarn install --frozen-lockfile` from a fresh clone | Passed; used the committed Yarn lockfile without changes. |
 | `yarn typecheck` | Passed. |
 | `yarn lint` | Passed. |
 | `yarn test` | Passed: 1 suite, 3 tests. |
 | `yarn test:e2e` | Passed: 2 Playwright projects, desktop Chromium and Pixel 5 mobile emulation. |
-| `yarn build` | Passed; Next.js produced a static route for `/`. |
+| `yarn build` from a fresh clone | Passed; Next.js produced a static route for `/`. |
 | Local development server | Passed; served `/` with HTTP 200. |
 | Browser console errors | Passed; Playwright recorded no console errors during the smoke flow. |
 | Network request failures | Passed; Playwright recorded no failed requests during the smoke flow. |
@@ -58,4 +58,4 @@ The repository originally contained only a one-line README. The requested applic
 
 The application is a local component playground and does not persist configuration, connect to a REST API, export component code, or provide a public deployment. The modal closes on backdrop click but does not yet implement a focus trap or Escape-key handler. The mobile component catalog is horizontally scrollable rather than collapsed into a separate menu. The build logs warn that a custom Babel configuration disables SWC; this is an intentional trade-off to satisfy the requested Babel customization and is documented rather than hidden.
 
-No fabricated performance metrics are reported. The screenshots and test results above are from the local implementation and the commands listed in the README.
+The full README workflow was rerun from a fresh clone of the final local commit; install, typecheck, lint, unit tests, production build, and Playwright E2E all passed. No fabricated performance metrics are reported. The screenshots and test results above are from the local implementation and the commands listed in the README.
