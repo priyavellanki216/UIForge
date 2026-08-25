@@ -1,0 +1,12 @@
+flowchart TD
+  Browser[Browser] --> App[Next.js App Router]
+  App --> Shell[AppShell]
+  Shell --> Catalog[Component catalog]
+  Shell --> Inspector[Typed inspector controls]
+  Shell --> Preview[Responsive live preview]
+  Inspector --> Store[MobX UI store]
+  Store --> Catalog
+  Store --> Preview
+  Preview --> Components[Reusable preview components]
+  Components --> CSS[Responsive CSS design system]
+  NextConfig[Next.js Webpack customization] -. aliases + SVG assets .-> App

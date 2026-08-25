@@ -23,6 +23,7 @@ playwright-report/
 test-results/
 .eslintcache
 .tscache/
+*.tsbuildinfo
 
 # Logs and diagnostics
 *.log

@@ -1,122 +1,178 @@
-# UIForge
+# UIForge — Responsive React Component Playground
 
-## Project description
+UIForge is a compact component playground for exploring UI states, configuration controls, and responsive behavior in one focused workspace. It is designed for frontend engineers and product designers who want to inspect component decisions quickly without the overhead of a full design-system application.
 
-**UIForge** is intended to be a compact, responsive React component playground for configuring and previewing reusable UI components. The requested catalog includes buttons, inputs, selects, modals, tabs, cards, toasts, data tables, and responsive navigation, with a small MobX store for selected component, theme, viewport, and component configuration.
+## Overview
 
-This repository is currently an **audit handoff rather than a runnable implementation**. The `main` branch contains only this README plus repository hygiene files added during the final submission audit. No application source, dependency manifest, lockfile, tests, screenshots, or runtime configuration was present in the repository at audit time. The documentation below distinguishes the intended product from what is actually verifiable.
+UIForge solves a small but practical problem: component states are often documented separately from the interface they describe. The playground keeps a component catalog, typed inspector controls, and live preview together so a developer can select a pattern, adjust its state, and compare desktop, tablet, and mobile behavior immediately.
 
-> **Submission status:** Not ready for a software-engineering submission until the UIForge application source is restored or implemented and the validation commands below pass.
+The project was built as a deliberately bounded frontend study. It demonstrates reusable React composition, a small MobX shared store, accessible interaction patterns, responsive CSS, and a reproducible Yarn workflow without introducing an API or backend that the playground does not need.
 
-## Key features
+## Key Features
 
-The intended feature set is deliberately small:
-
-| Area | Intended behavior | Repository status |
-| --- | --- | --- |
-| Component playground | Select a component and configure its supported states | Not implemented in the audited tree |
-| Live preview | Reflect configuration changes immediately | Not implemented in the audited tree |
-| Responsive preview | Switch between desktop, tablet, and mobile viewports | Not implemented in the audited tree |
-| Component states | Document and demonstrate hover, focus, disabled, and loading states | Not implemented in the audited tree |
-| State management | Use MobX for shared playground state and local React state for local concerns | Not implemented in the audited tree |
-| Design documentation | Capture desktop, tablet, mobile, hover, focus, disabled, and loading specifications | Not present in the audited tree |
-
-## Architecture
-
-The following diagram describes the **intended** architecture from the product brief. It is not a claim that these modules currently exist in this repository.
-
-```mermaid
-flowchart TD
-  App[Next.js application shell] --> Layout[Playground layout]
-  Layout --> Catalog[Component catalog]
-  Layout --> Controls[Configuration controls]
-  Layout --> Preview[Live responsive preview]
-  Controls --> Store[MobX UI store]
-  Store --> Catalog
-  Store --> Preview
-  Preview --> Components[Reusable React components]
-  Components --> Styles[CSS design tokens and responsive styles]
-  Docs[Design specifications] -. informs .-> Components
-```
-
-A restored implementation should keep the component catalog, controls, preview, and store separate. Component-specific configuration should be typed, while transient concerns such as an individual input's focus state should remain local to the relevant component unless they are intentionally part of the playground model.
-
-## Technology stack
-
-| Technology | Intended role | Audited status |
-| --- | --- | --- |
-| Next.js | React application framework and build/runtime conventions | Not verifiable; no `package.json` or source present |
-| React | Component composition and interactive previews | Not verifiable |
-| TypeScript | Typed component props, configuration models, and store contracts | Not verifiable |
-| MobX | Small shared UI store for selection, theme, viewport, and configuration | Not verifiable |
-| Yarn | Dependency installation and project scripts | Not verifiable; no `package.json` or `yarn.lock` present |
-| Webpack customization | Narrow, documented project-specific customization only | Not verifiable |
-| Babel customization | Minimal configuration only where justified | Not verifiable |
-| HTML5 and CSS3 | Accessible markup and responsive styling | Not verifiable |
+| Feature | What is implemented |
+| --- | --- |
+| Component catalog | Button, Input, Select, Modal, Tabs, Card, Toast, Data Table, and responsive Navigation previews. |
+| Live inspector | Button variant, size, disabled, loading, and icon controls update the preview immediately. Other components expose focused local controls in the preview itself. |
+| Responsive preview | Desktop, tablet, and mobile viewport modes are available in the preview frame. |
+| Theme switch | Light and dark presentation modes are available from the top bar. |
+| Interaction states | Modal confirmation, tabs, toast dismissal/restoration, table filtering, input editing, select changes, and mobile navigation are interactive. |
+| Accessibility baseline | Semantic buttons, labels, table headings, dialog roles, tab roles, `aria-selected`, `aria-expanded`, visible focus rings, and reduced-motion support are included. |
 
 ## Screenshots
 
-No screenshots are included because the audited repository contains no runnable application from which to capture them. Adding screenshots before the implementation exists would be misleading. Once the application is restored, add current desktop, tablet, and mobile captures under `screenshots/` and link them here with the exact viewport sizes used.
+The screenshots below were captured from the local application at real browser viewport sizes and contain no private data.
 
-## Setup instructions
+![UIForge desktop component playground](screenshots/playground-desktop.png)
 
-### Current repository audit checkout
+*Desktop viewport: 1280 × 847.*
+
+![UIForge mobile component playground](screenshots/playground-mobile.png)
+
+*Mobile viewport: 390 × 1309.*
+
+## Demo
+
+**Local development demo.** No public deployment is claimed.
+
+## Tech Stack
+
+| Technology | Role |
+| --- | --- |
+| Next.js 15 | App Router, development server, and production build pipeline. |
+| React 19 | Component composition and interactive UI. |
+| TypeScript | Strict types for component names, viewport modes, and playground configuration. |
+| MobX and `mobx-react-lite` | Small observable store for cross-component playground state. |
+| CSS3 | Design tokens, responsive layouts, state styling, and reduced-motion behavior. |
+| Yarn 1 | Dependency installation and scripts; `yarn.lock` is committed. |
+| Jest and React Testing Library | Component workflow tests in jsdom. |
+| Playwright | Browser smoke tests and screenshot capture. |
+
+## Architecture
+
+![UIForge architecture](docs/architecture.png)
+
+The browser loads the Next.js App Router page, which renders the `AppShell`. The shell coordinates three concerns: the component catalog, the typed inspector controls, and the live preview. Shared selection, viewport, theme, and configuration values live in a single MobX store. Reusable preview components receive the store configuration through typed props and own only their local rendering concerns. There is intentionally no API integration because this is a local component playground rather than a data-backed application.
+
+```mermaid
+flowchart TD
+  Browser[Browser] --> App[Next.js App Router]
+  App --> Shell[AppShell]
+  Shell --> Catalog[Component catalog]
+  Shell --> Inspector[Typed inspector controls]
+  Shell --> Preview[Responsive live preview]
+  Inspector --> Store[MobX UI store]
+  Store --> Catalog
+  Store --> Preview
+  Preview --> Components[Reusable preview components]
+  Components --> CSS[Responsive CSS design system]
+```
+
+The project-specific Webpack customization lives in `next.config.mjs`. It preserves Next.js defaults while adding the `@` project-root alias and asset handling for SVG imports. The Babel configuration is intentionally minimal: `.babelrc` enables the standard `next/babel` preset so the project demonstrates a documented Babel extension without replacing Next.js' build pipeline.
+
+## Project Structure
+
+```text
+app/                 Next.js App Router entry points and metadata
+components/          App shell and reusable component previews
+stores/              Typed MobX UI store
+styles/              Global responsive design system and theme tokens
+tests/               Jest and React Testing Library workflow tests
+e2e/                 Playwright browser smoke test
+docs/                Architecture source/render and visual QA notes
+screenshots/         Real desktop and mobile captures
+public/              Small static public assets, currently empty
+```
+
+## State Management
+
+MobX is used only for state that crosses the catalog, inspector, and preview boundaries: the selected component, theme, viewport, and component configuration. The individual preview components receive a typed configuration object and update callback. This keeps the shared model explicit while avoiding a global store for transient concerns that can remain local to a component.
+
+## API Integration
+
+There is **no REST API or external data integration** in the current implementation. All preview content is local and deterministic, so no API keys, runtime credentials, loading requests, or network error states are required. This is intentional: adding a backend would increase scope without improving the component-playground objective.
+
+## Responsive Design
+
+The layout uses a three-column desktop composition with a catalog, central preview stage, and inspector. At tablet widths, the inspector moves below the stage. At mobile widths, the catalog becomes a horizontally scrollable strip, the stage and inspector stack vertically, and the responsive preview retains its viewport controls. Interactive elements use flexible sizing, visible focus styles, and a reduced-motion media query.
+
+## Accessibility
+
+The UI uses semantic landmarks, nav elements, headings, labels, table captions and scoped headers, native form controls, dialog semantics, tab roles, and `aria` state attributes where custom controls are necessary. All interactive controls have accessible text or labels, and the global stylesheet provides a visible keyboard focus ring. The interface also honors `prefers-reduced-motion` for non-essential animation.
+
+## Performance
+
+The implementation keeps the bundle scope small by using only the framework, React, MobX, and test tooling required for this playground. Preview selection is represented by a stable component map, filtering is memoized, and there are no API calls or polling loops. No fabricated bundle-size or runtime performance metrics are reported.
+
+## Testing
+
+The repository contains three Jest component tests covering live button configuration, component selection with a labeled input, and responsive viewport switching. The Playwright smoke test covers the same primary workflow in Chromium against the local development server.
+
+```bash
+yarn test
+yarn test:e2e
+```
+
+The Playwright browser binary must be installed once in a new environment if it is not already available:
+
+```bash
+yarn playwright install chromium
+```
+
+## Installation
+
+Requirements are Node.js 18.18 or newer and Yarn 1.22.22.
 
 ```bash
 git clone https://github.com/priyavellanki216/UIForge.git
 cd UIForge
-git status
+yarn install --frozen-lockfile
+yarn dev
 ```
 
-The checkout is expected to contain repository documentation and hygiene files only at the current audited revision.
+Open `http://localhost:3000` in a browser.
 
-### Application setup
+## Available Scripts
 
-An application cannot currently be installed or started from this repository because the required `package.json`, lockfile, source tree, and scripts are absent. Do not claim that `yarn install`, `yarn dev`, or `yarn build` works until those files have been restored and the commands have been run from a clean clone.
+| Command | Purpose |
+| --- | --- |
+| `yarn dev` | Start the Next.js development server. |
+| `yarn build` | Create the optimized production build. |
+| `yarn start` | Start the production server after `yarn build`. |
+| `yarn lint` | Run ESLint with the Next.js Core Web Vitals preset. |
+| `yarn typecheck` | Run strict TypeScript checking without emitting files. |
+| `yarn test` | Run Jest tests once in band. |
+| `yarn test:watch` | Run Jest in watch mode. |
+| `yarn test:e2e` | Run Playwright tests against the local dev server. |
 
-## Commands
+## Environment Variables
 
-The following commands are the required target workflow for a restored implementation. They are documented as acceptance criteria, not as verified results for the current revision.
+The application currently requires no environment variables and has no API credentials. `.env.example` is included as a safe template for future non-secret configuration. Do not commit `.env` or `.env.local` files.
 
-| Command | Purpose | Current result |
-| --- | --- | --- |
-| `yarn install --frozen-lockfile` | Reproducibly install dependencies | Not a valid app install: Yarn 1 exits successfully as a no-op and creates an empty `node_modules/` because no `package.json` exists |
-| `yarn dev` | Start the development server | Blocked: no application or script |
-| `yarn lint` | Run static code-quality checks | Blocked: no application or script |
-| `yarn test` | Run unit/component tests | Blocked: no application or script |
-| `yarn test:e2e` | Run end-to-end tests | Blocked: no application or script |
-| `yarn typecheck` | Compile TypeScript without emitting files | Blocked: no TypeScript configuration or script |
-| `yarn build` | Create a production build | Blocked: no application or script |
+## Build
 
-## Testing instructions
+```bash
+yarn build
+yarn start
+```
 
-For a restored implementation, tests should cover the highest-value user workflow rather than implementation details: selecting a component, changing a typed control, observing the preview update, switching viewport, and exercising keyboard-accessible interactions such as modal open/close and tab navigation. Unit tests should cover store transitions and configuration defaults. End-to-end tests should run against a clean development or production server and should include at least desktop and narrow viewport checks.
+The project keeps Next.js' standard build pipeline. The only custom build behavior is the documented Webpack alias and SVG asset rule in `next.config.mjs`; `.babelrc` contains only the standard Next.js Babel preset.
 
-No tests were executed for the current revision because no test runner, source files, or test files are present.
+## Known Limitations
 
-## Design decisions
+The playground is intentionally local and illustrative. It does not persist configuration, connect to a remote API, provide a component export format, or implement a production design-token package. The modal closes on backdrop click but does not yet implement a focus trap or Escape-key handler. The mobile component catalog is horizontally scrollable rather than collapsed into a separate menu.
 
-The product should remain a focused component playground rather than a general-purpose design system. Shared state belongs in MobX only when it crosses component boundaries: selected component, theme, viewport, and persisted configuration. Local component interaction state should remain in React state. Configuration controls should be generated from explicit typed definitions only when doing so reduces duplication without hiding the component contract.
+## Future Improvements
 
-Responsive behavior should be demonstrated in the preview itself, not only by shrinking the outer page. Every interactive control should have a visible focus style, an accessible name, and a keyboard path. The implementation should document any Webpack or Babel customization precisely and should not imply that the entire Next.js toolchain was replaced.
+Reasonable next steps would be a typed schema-driven control definition for every component, persisted shareable configurations, deeper focus management for overlays, and visual regression snapshots for the preview states. These are not included in the current scope.
 
-## Performance considerations
+## License
 
-No performance measurements are reported because no application bundle or runtime exists in the audited revision. A restored implementation should avoid rendering unrelated previews when configuration changes, keep preview configuration stable, avoid unnecessary effects, and use the framework's normal production build. Any performance claim should include the command, environment, and date used to measure it.
-
-## Security
-
-The repository currently contains no application secrets, API keys, credential-bearing environment files, or API integration code. The committed `.env.example` intentionally contains no secrets and documents that no environment variables are currently required. Future integrations must use server-side secrets where appropriate, validate external input, and keep real `.env` files untracked.
-
-## Limitations and known blockers
-
-The repository cannot currently demonstrate the requested product because the implementation is absent. The principal blocker is not a code defect that can be safely fixed during an audit; it is missing project content. As a result, architecture, TypeScript, React behavior, API integration, state management, responsive design, accessibility, testing, build output, dependency health, runtime errors, and screenshots are **not verifiable** at this revision.
-
-The repository is therefore intentionally marked **not ready for GitHub submission to a hiring manager** until the source tree and its reproducible validation workflow are present.
+This project is licensed under the [MIT License](LICENSE).
 
 ## References
 
 [1]: https://nextjs.org/docs Next.js documentation
 [2]: https://react.dev/ React documentation
 [3]: https://mobx.js.org/ MobX documentation
-[4]: https://classic.yarnpkg.com/en/docs/cli/install Yarn install documentation
+[4]: https://playwright.dev/docs/intro Playwright documentation
